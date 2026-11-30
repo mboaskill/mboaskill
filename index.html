@@ -3608,119 +3608,260 @@ profileInput?.addEventListener('change', async (e) => {
 /*──────────────────────────────────────────────────────────
   12. FEED PRINCIPAL — CORRIGÉ (boost_countries array + durée dynamique)
 ──────────────────────────────────────────────────────────*/
+
 async function renderFeed() {
   const c = qs('feed');
   if (!c || !currentUser) return;
   c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Chargement du fil...</p>';
 
-  const { data: myData } = await supabase.from('users').select('country_index').eq('id', currentUser.id).single();
+  // ─── CONSTANTES ───────────────────────────────────────────
+  const MS_PER_DAY = 86400000;
+  const SUGGEST_WINDOW_DAYS = 7;
+  const FOLLOW_WINDOW_DAYS = 7;
+  const MAX_POSTS_PER_FOLLOW = 3;
+  const MAX_BOOSTS = 30;
+  const MAX_FOLLOW_POSTS = 60;
+  const MAX_SUGGESTED_USERS = 20;
+  const MAX_SUGGESTED_POSTS = 100;
+  const SUGGEST_MIN_SCORE = 45;
+
+  // ─── CONTEXTE UTILISATEUR ─────────────────────────────────
+  const { data: myData, error: myErr } = await supabase
+    .from('users')
+    .select('country_index')
+    .eq('id', currentUser.id)
+    .single();
+
+  if (myErr) console.error('[renderFeed] user:', myErr);
   const userCountry = myData?.country_index || 1;
   const now = Date.now();
-  const sevenDays = 7 * 24 * 60 * 60 * 1000;
 
   const posts = [];
+  const seenIds = new Set(); // 🟢 dédoublonnage global
 
-  const { data: boosted } = await supabase.from('posts')
-    .select('*').gt('boosted', 0)
+  // ─── BOOSTS ───────────────────────────────────────────────
+  const { data: boosted, error: boostErr } = await supabase
+    .from('posts')
+    .select('*')
+    .gt('boosted', 0)
     .order('boosted', { ascending: false })
     .order('created_at', { ascending: false })
-    .limit(30);
+    .limit(MAX_BOOSTS);
+
+  if (boostErr) console.error('[renderFeed] boosts:', boostErr);
+
+  const expiredIds = [];
+  const boostedPosts = [];
 
   for (const p of (boosted || [])) {
     const boostAt = p.boost_at ? new Date(p.boost_at).getTime() : 0;
-    const boostDays = p.boosted || 0;
-    const expiresAt = boostAt + boostDays * 86400000;
+    const expiresAt = boostAt + (p.boosted || 0) * MS_PER_DAY;
     const countries = Array.isArray(p.boost_countries) ? p.boost_countries : [];
 
     if (now < expiresAt && countries.includes(userCountry)) {
-      posts.push(p);
+      boostedPosts.push(p);
+      seenIds.add(p.id);
     } else if (now >= expiresAt) {
-      await supabase.from('posts').update({ boosted: 0 }).eq('id', p.id);
+      expiredIds.push(p.id);
     }
   }
 
+  // 🟢 UPDATE groupé, non bloquant
+  if (expiredIds.length) {
+    supabase.from('posts').update({ boosted: 0 }).in('id', expiredIds)
+      .then(({ error }) => { if (error) console.error('[renderFeed] reset boost:', error); });
+  }
+
+  // ─── FOLLOWS (max 3 posts / user / 7 jours) ───────────────
   if (followingIds.size > 0) {
-    const { data: followPosts } = await supabase.from('posts')
+    const { data: followPosts, error: followErr } = await supabase
+      .from('posts')
       .select('*')
       .in('user_id', [...followingIds])
-      .gte('created_at', new Date(now - sevenDays).toISOString())
+      .gte('created_at', new Date(now - FOLLOW_WINDOW_DAYS * MS_PER_DAY).toISOString())
       .order('created_at', { ascending: false })
-      .limit(60);
+      .limit(MAX_FOLLOW_POSTS);
+
+    if (followErr) console.error('[renderFeed] follows:', followErr);
+
     const byUser = {};
     for (const p of (followPosts || [])) {
+      if (seenIds.has(p.id)) continue; // 🟢 anti-doublon avec boosts
       byUser[p.user_id] = byUser[p.user_id] || [];
-      if (byUser[p.user_id].length < 3) byUser[p.user_id].push(p);
+      if (byUser[p.user_id].length < MAX_POSTS_PER_FOLLOW) {
+        byUser[p.user_id].push(p);
+        seenIds.add(p.id);
+      }
     }
     Object.values(byUser).forEach(arr => posts.push(...arr));
   }
 
+  // ─── SUGGESTIONS (1 post le plus récent / user / 7 jours) ─
+  const { data: suggestedUsers, error: sugUsersErr } = await supabase
+    .from('users')
+    .select('id')
+    .gte('suggest_score', SUGGEST_MIN_SCORE)
+    .eq('country_index', userCountry)
+    .neq('id', currentUser.id)
+    .limit(MAX_SUGGESTED_USERS);
+
+  if (sugUsersErr) console.error('[renderFeed] suggestedUsers:', sugUsersErr);
+
+  const suggestedIds = (suggestedUsers || [])
+    .map(u => u.id)
+    .filter(id => !followingIds.has(id));
+
+  if (suggestedIds.length > 0) {
+    const { data: rawSuggested, error: sugPostsErr } = await supabase
+      .from('posts')
+      .select('*')
+      .in('user_id', suggestedIds)
+      .gte('created_at', new Date(now - SUGGEST_WINDOW_DAYS * MS_PER_DAY).toISOString())
+      .order('created_at', { ascending: false })
+      .limit(MAX_SUGGESTED_POSTS);
+
+    if (sugPostsErr) console.error('[renderFeed] suggestedPosts:', sugPostsErr);
+
+    const latestByUser = new Map();
+    for (const p of (rawSuggested || [])) {
+      if (!latestByUser.has(p.user_id)) latestByUser.set(p.user_id, p);
+    }
+
+    for (const p of latestByUser.values()) {
+      if (!seenIds.has(p.id)) {
+        posts.push(p);
+        seenIds.add(p.id);
+      }
+    }
+  }
+
+  // ─── SHUFFLE (uniquement les posts non-boostés) ───────────
+  // 🟢 Les boosts restent en tête, le reste est mélangé
   for (let i = posts.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [posts[i], posts[j]] = [posts[j], posts[i]];
   }
 
-  const fragment = document.createDocumentFragment();
-  const insertIndex = Math.floor(Math.random() * (posts.length + 1));
+  // 🟢 On remet les boosts devant (dans l'ordre initial boosted DESC / created_at DESC)
+  const finalPosts = [...boostedPosts, ...posts];
 
-  for (let i = 0; i < posts.length; i++) {
-    if (i === insertIndex) {
-      const box = document.createElement('div');
-      box.style.cssText = 'margin:15px 0;background:#fff;border-radius:10px;padding:10px;';
-      box.innerHTML = '<h3 style="color:#111;">Vous connaissez peut-être :</h3><p style="color:#888;font-size:14px">Chargement...</p>';
-      fragment.appendChild(box);
-      injectSuggestions(box, userCountry);
-    }
-    const el = card(posts[i].id, posts[i], false);
+  // ─── RENDU ────────────────────────────────────────────────
+  const fragment = document.createDocumentFragment();
+  const insertIndex = Math.floor(Math.random() * (finalPosts.length + 1));
+
+  const makeSuggestionBox = () => {
+    const box = document.createElement('div');
+    box.style.cssText = 'margin:15px 0;background:#fff;border-radius:10px;padding:10px;';
+    box.innerHTML = '<h3 style="color:#111;">Vous connaissez peut-être :</h3><p style="color:#888;font-size:14px">Chargement...</p>';
+    fragment.appendChild(box);
+    injectSuggestions(box, userCountry);
+  };
+
+  for (let i = 0; i < finalPosts.length; i++) {
+    if (i === insertIndex) makeSuggestionBox();
+    const el = card(finalPosts[i].id, finalPosts[i], false);
     fragment.appendChild(el);
     observePost(el);
   }
+
+  // 🟢 Sécurité : box en fin de feed si insertIndex === finalPosts.length
+  if (insertIndex === finalPosts.length) makeSuggestionBox();
 
   c.innerHTML = '';
   c.appendChild(fragment);
 }
 
 async function injectSuggestions(container, userCountry) {
-  const { data: users } = await supabase.from('users')
+  // ─── CONSTANTES ───────────────────────────────────────────
+  const MAX_SUGGESTED_USERS = 200; // 🟢 200 au lieu de 20
+  const SUGGEST_MIN_SCORE = 45;
+  const MS_PER_DAY = 86400000;
+  const SUGGEST_WINDOW_DAYS = 7;
+
+  // ─── REQUÊTE UTILISATEURS SUGGÉRÉS ────────────────────────
+  const { data: users, error } = await supabase
+    .from('users')
     .select('id, name, photo_url')
-    .gte('suggest_score', 45)
+    .gte('suggest_score', SUGGEST_MIN_SCORE)
     .eq('country_index', userCountry)
     .neq('id', currentUser.id)
-    .limit(20);
+    .limit(MAX_SUGGESTED_USERS);
 
+  // 🟢 Anti race-condition : si le container a été détaché entre-temps
+  if (!container.isConnected) return;
+
+  // 🟢 Gestion d'erreur Supabase
+  if (error) {
+    console.error('[injectSuggestions]', error);
+    container.replaceChildren();
+    const h3 = document.createElement('h3');
+    h3.style.color = '#111';
+    h3.textContent = 'Vous connaissez peut-être :';
+    const p = document.createElement('p');
+    p.style.cssText = 'color:#777;font-size:14px';
+    p.textContent = 'Erreur de chargement.';
+    container.append(h3, p);
+    return;
+  }
+
+  // ─── FILTRAGE : exclure ceux déjà suivis ──────────────────
   let filtered = (users || []).filter(u => !followingIds.has(u.id));
+
+  // 🟢 Si aucun utilisateur à afficher → cacher complètement la box
+  if (filtered.length === 0) {
+    container.style.display = 'none';
+    return;
+  }
+
+  // ─── SHUFFLE (diversité à chaque chargement) ──────────────
   for (let i = filtered.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
   }
 
-  container.innerHTML = '<h3 style="color:#111;">Vous connaissez peut-être :</h3>';
+  // ─── RENDU : titre ────────────────────────────────────────
+  container.replaceChildren();
+  const title = document.createElement('h3');
+  title.style.color = '#111';
+  title.textContent = 'Vous connaissez peut-être :';
+  container.appendChild(title);
 
-  if (filtered.length === 0) {
-    container.innerHTML += '<p style="color:#777;font-size:14px">Aucune suggestion.</p>';
-    return;
-  }
-
+  // ─── GRILLE HORIZONTALE SCROLLABLE ────────────────────────
   const grid = document.createElement('div');
   grid.style.cssText = 'display:flex;overflow-x:auto;gap:10px;padding:4px 0;';
   container.appendChild(grid);
 
-  filtered.forEach(u => {
+  // 🟢 Placeholder inline fiable (pas de dépendance externe)
+  const FALLBACK_IMG = 'data:image/svg+xml;utf8,'
+    + '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="120">'
+    + '<rect fill="%23eee" width="150" height="120"/>'
+    + '<text x="50%" y="50%" fill="%23999" font-size="40" '
+    + 'text-anchor="middle" dominant-baseline="middle">?</text></svg>';
+
+  // ─── CARTES UTILISATEURS ──────────────────────────────────
+  for (const u of filtered) {
     const d = document.createElement('div');
     d.style.cssText = 'min-width:150px;flex:0 0 auto;background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:8px;text-align:center;';
+
     const img = document.createElement('img');
-    img.src = u.photo_url || 'https://via.placeholder.com/150';
+    img.src = u.photo_url || FALLBACK_IMG;
+    img.alt = u.name || 'Utilisateur';
+    img.loading = 'lazy';
     img.style.cssText = 'width:100%;height:120px;object-fit:cover;border-radius:6px;cursor:pointer;';
     img.onclick = () => openUserFeed(u.id);
+
     const name = document.createElement('p');
     name.textContent = u.name;
     name.style.cssText = 'font-weight:bold;margin:6px 0 2px;color:#111;';
+
     d.append(img, name);
+
     const btn = renderFollowBtn(u.id);
     if (btn) d.appendChild(btn);
-    grid.appendChild(d);
-  });
-}
 
+    grid.appendChild(d);
+  }
+}
 /*──────────────────────────────────────────────────────────
   13. MON FEED — CORRIGÉ (observePost)
 ──────────────────────────────────────────────────────────*/
