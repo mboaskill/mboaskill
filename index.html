@@ -538,6 +538,29 @@ section#home,#videoFeed,#userFeed,#feedme,#music {
     padding-bottom:0 !important;
 }
 
+#search.tabcontent{
+    max-width:none !important;
+    width:100vw !important;
+    margin:0 !important;
+
+    padding-top:6rem !important;
+    padding-left:0 !important;
+    padding-right:0 !important;
+    padding-bottom:0 !important;
+}
+
+#account.tabcontent{
+    max-width:none !important;
+    width:100vw !important;
+    margin:0 !important;
+
+    padding-top:6rem !important;
+    padding-left:0 !important;
+    padding-right:0 !important;
+    padding-bottom:0 !important;
+}
+
+
  /* === COMMENTS ===================================== */
 
 .comments-section{
@@ -1546,8 +1569,8 @@ font-size:14px;
 <body>
 
 <!-- 🌟 LOADER ANTI-CLIGNOTEMENT -->
-<div id="global-loader" style="position:fixed;inset:0;background:#888;z-index:99999999;display:flex;align-items:center;justify-content:center;color:gold;font-size:24px;font-weight:bold;">
-  Chargement de Skill...
+<div id="global-loader" style="position:fixed;inset:0;background:#333;z-index:99999999;display:flex;align-items:center;justify-content:center;color:gold;font-size:24px;font-weight:bold;">
+🌟  Chargement de Skill.... 🌟 
 </div>
 
 <header>
@@ -1732,45 +1755,6 @@ font-size:14px;
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
-  <!-- ========== HERO : SOLDE ========== -->
-  <div id="emailLoginBox" style="
-    background:linear-gradient(135deg,#1a1a1a,#2b2b2b);
-    color:#fff;padding:22px;text-align:center;
-    border-radius:16px;position:relative;overflow:hidden;
-  ">
-    <!-- Déco -->
-    <i class="fas fa-coins" style="
-      position:absolute;top:-10px;right:-10px;
-      font-size:90px;color:rgba(255,215,0,.08);transform:rotate(-15deg);
-    "></i>
-
-    <p style="margin:0;font-size:13px;color:#bbb;letter-spacing:1px;text-transform:uppercase;">
-      Solde disponible
-    </p>
-
-    <h1 style="margin:8px 0 4px;color:#ffd700;font-size:36px;font-weight:800;">
-      <span id="currentBalance">0</span>
-      <span style="font-size:18px;color:#ffd700;opacity:.8;">XAF</span>
-    </h1>
-
-    <p style="margin:0 0 16px;font-size:12px;color:#888;">
-      Retirable à tout moment
-    </p>
-
-    <button 
-      onclick="openTab(event,'choises')"
-      style="
-        background:linear-gradient(135deg,#ffd700,#ffb700);
-        color:#000;font-weight:800;padding:12px 24px;
-        border:none;border-radius:30px;cursor:pointer;
-        font-size:15px;display:inline-flex;align-items:center;gap:8px;
-        box-shadow:0 6px 20px rgba(255,183,0,.4);
-      "
-    >
-      <i class="fas fa-wallet"></i> Retirer mes gains
-    </button>
-  </div>
-
   <!-- ========== CARTE : VUES ========== -->
   <div id="emailLoginBox" style="padding:18px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -1814,7 +1798,44 @@ font-size:14px;
       350 XAF par 1000 vues
     </p>
   </div>
+  <!-- ========== HERO : SOLDE ========== -->
+  <div id="emailLoginBox" style="
+    background:linear-gradient(135deg,#1a1a1a,#2b2b2b);
+    color:#fff;padding:22px;text-align:center;
+    border-radius:16px;position:relative;overflow:hidden;
+  ">
+    <!-- Déco -->
+    <i class="fas fa-coins" style="
+      position:absolute;top:-10px;right:-10px;
+      font-size:90px;color:rgba(255,215,0,.08);transform:rotate(-15deg);
+    "></i>
 
+    <p style="margin:0;font-size:13px;color:#bbb;letter-spacing:1px;text-transform:uppercase;">
+      Solde disponible
+    </p>
+
+    <h1 style="margin:8px 0 4px;color:#ffd700;font-size:36px;font-weight:800;">
+      <span id="currentBalance">0</span>
+      <span style="font-size:18px;color:#ffd700;opacity:.8;">XAF</span>
+    </h1>
+
+    <p style="margin:0 0 16px;font-size:12px;color:#888;">
+      Retirable à tout moment
+    </p>
+
+    <button 
+      onclick="openTab(event,'choises')"
+      style="
+        background:linear-gradient(135deg,#ffd700,#ffb700);
+        color:#000;font-weight:800;padding:12px 24px;
+        border:none;border-radius:30px;cursor:pointer;
+        font-size:15px;display:inline-flex;align-items:center;gap:8px;
+        box-shadow:0 6px 20px rgba(255,183,0,.4);
+      "
+    >
+      <i class="fas fa-wallet"></i> Retirer mes gains
+    </button>
+  </div>
   <!-- ========== CARTE : MONÉTISATION ========== -->
   <div id="emailLoginBox" style="padding:18px;">
     <h3 style="margin:0 0 14px;color:#111;font-size:16px;display:flex;align-items:center;gap:8px;">
@@ -1864,8 +1885,7 @@ font-size:14px;
       border-radius:12px;margin-bottom:8px;
     ">
       <span style="display:flex;align-items:center;gap:10px;font-weight:600;color:#111;font-size:14px;">
-        <i class="fas fa-hand-holding-heart" style="color:#e91e63;width:20px;"></i>
-        Soutien
+        <i class="fas fa-check"></i> Actif
       </span>
       <span style="font-weight:800;color:#111;font-size:15px;">
         <span id="gagne">0</span>
@@ -3621,7 +3641,7 @@ async function renderFeed() {
   const MAX_POSTS_PER_FOLLOW = 3;
   const MAX_BOOSTS = 30;
   const MAX_FOLLOW_POSTS = 60;
-  const MAX_SUGGESTED_USERS = 20;
+  const MAX_SUGGESTED_USERS = 200;
   const MAX_SUGGESTED_POSTS = 100;
   const SUGGEST_MIN_SCORE = 45;
 
