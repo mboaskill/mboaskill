@@ -6457,11 +6457,10 @@ window.procederDepot = (evt) => {
 };
 
 const SEBPAY_CONFIG = {
-  createUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/dynamic-function
-",
+  createUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/dynamic-function",
   verifyUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/super-service",
 };
-
+  
 async function getAccessToken() {
   const { data: { session } } = await window.supabase.auth.getSession();
   return session?.access_token ?? null;
