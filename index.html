@@ -6513,34 +6513,46 @@ async function handleSubmit(e) {
 }
 
 // ── Page de retour ────────────────────────────────────────
-// Sur /depot/retour, exécuter :
 async function checkReturn() {
   const params = new URLSearchParams(window.location.search);
   const sessionId = params.get("checkout_session_id");
   if (!sessionId) return;
 
+  // Optionnel : Afficher un message d'attente le temps de la requête
+  showAlert("Vérification du paiement en cours...", "success");
+
   const token = await getAccessToken();
   if (!token) return showAlert("Connectez-vous pour vérifier le paiement.", "error");
 
-  const res = await fetch(`${SEBPAY_CONFIG.verifyUrl}?checkout_session_id=${encodeURIComponent(sessionId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = await res.json();
+  try {
+    const res = await fetch(`${SEBPAY_CONFIG.verifyUrl}?checkout_session_id=${encodeURIComponent(sessionId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
 
-  if (data.status === "approved") {
-    showAlert(`✅ Paiement confirmé : +${data.amount} ${data.currency}`, "success");
-  } else if (data.status === "rejected") {
-    showAlert("❌ Paiement refusé.", "error");
-  } else {
-    showAlert("⏳ Paiement en attente de confirmation.", "success");
+    if (data.status === "approved") {
+      showAlert(`✅ Paiement confirmé : +${data.amount} ${data.currency}`, "success");
+      // Tu peux aussi recharger le solde du wallet ici si tu as une fonction pour ça
+    } else if (data.status === "rejected") {
+      showAlert("❌ Paiement refusé.", "error");
+    } else {
+      showAlert("⏳ Paiement en attente de confirmation.", "success");
+    }
+  } catch (err) {
+    showAlert("Erreur lors de la vérification du paiement.", "error");
   }
 }
 
 // Initialisation
 document.getElementById("sebpay-form")?.addEventListener("submit", handleSubmit);
 
-// Si on est sur la page de retour, lancer la vérification
-if (window.location.pathname.includes("/depot/retour")) {
+// ✅ CORRECTION : Vérifie si l'URL contient le paramètre de retour Sebpay
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.has("checkout_session_id")) {
+  // On ouvre l'onglet "Dépôt" (Nova) si l'utilisateur arrive sur la page
+  // (Optionnel, si tu as une fonction pour changer d'onglet)
+  // document.getElementById('nova').style.display = 'block'; 
+  
   checkReturn();
 }
 
