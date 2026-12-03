@@ -1739,11 +1739,6 @@ font-size:14px;
 <!-- ============ VIDEO FEED ============ -->
 <section id="videoFeed" class="tabcontent">
    <br><br/>
-    <br><br/>
-     <br><br/>
-     <br><br/>
-      <br><br/>
-        <br><br/>
           <br><br/>
   <div id="videoFeedContent"></div>
 </section>
@@ -1824,7 +1819,7 @@ font-size:14px;
     </p>
 
     <button 
-      onclick="openTab(event,'choises')"
+      onclick="openTab(event,'paypalWithdraw')"
       style="
         background:linear-gradient(135deg,#ffd700,#ffb700);
         color:#000;font-weight:800;padding:12px 24px;
@@ -2096,16 +2091,13 @@ font-size:14px;
 </section>
 <section id="choises" class="tabcontent">
  <br><br/>
-  <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
-
+  <div class="priix" onclick="openTab(event,'account')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 <div id="emailLoginBox">
-  <br><br/>
-  <img 
-    src="https://ucarecdn.com/1a4f1bd0-ad6d-4d8b-8b86-1080e99900c8/-/preview/200x200/" 
-    style="width:100%;height:100px;cursor:pointer"
-    onclick="openTab(event,'paypalWithdraw')"
-  >
-  PayPal
+<h3>PCP (Profil Cover Publicite) <p>= Il s'agit des Publicite disponibles au niveau de la Photo de Couverture</h3>
+<br> <br/>
+<h3>nombre max:<p>10 Publicites</p></h3>
+<hr>
+<b> contacter nous sur WhatsApp <u>+237678599089</u> pour faire une PCP</b>
 </div>
 </section>
 <!-- ============ ACCOUNT ============ -->
@@ -2137,7 +2129,7 @@ font-size:14px;
     </h4>
     <div class="boutons" style="display:flex;gap:10px;">
       <button 
-        onclick="openTab(event,'')"
+        onclick="openTab(event,'choises')"
         style="flex:1;background:#1877f2;color:#fff;font-weight:600;padding:12px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;"
       >
       <i class="fas fa-bullhorn"></i> Postuler
@@ -2304,7 +2296,7 @@ font-size:14px;
   <div id="prix">
     <b>Solde: <span id="argent">0</span> XAF</b>
   </div>
-<button onclick="openTab(event,'nova')">🌍Deposer-Autres Pays</button>
+<button onclick="openTab(event,'nova')">🌍Deposer-Mobile_Money</button>
 
   </div>
  </div>
@@ -6465,8 +6457,9 @@ window.procederDepot = (evt) => {
 };
 
 const SEBPAY_CONFIG = {
-  createUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/create-checkout-session",
-  verifyUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/verify-checkout",
+  createUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/dynamic-function",
+  verifyUrl: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/super-service
+",
 };
 
 async function getAccessToken() {
