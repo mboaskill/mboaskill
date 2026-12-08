@@ -2892,6 +2892,17 @@ Dernière mise à jour : 25 juin 2026.
 
     <form id="sebpay-form">
       <div class="sebpay-form-group">
+        <label for="sebpay-email">Email</label>
+        <input 
+          type="email" 
+          id="sebpay-email" 
+          value="jean.mari@gmail.com" 
+          readonly 
+          style="background:#f0f0f0; cursor:not-allowed;"
+        >
+      </div>
+
+      <div class="sebpay-form-group">
         <label for="sebpay-payer_name">Nom complet</label>
         <input type="text" id="sebpay-payer_name" placeholder="Ex: Jean Dupont" required minlength="2">
       </div>
@@ -6488,6 +6499,7 @@ async function handleSubmit(e) {
   const token = await getAccessToken();
   if (!token) return showAlert("Vous devez être connecté.", "error");
 
+  const email = document.getElementById("sebpay-email").value.trim();
   const payer_name = document.getElementById("sebpay-payer_name").value.trim();
   const amount = parseFloat(document.getElementById("sebpay-amount").value);
 
@@ -6499,7 +6511,7 @@ async function handleSubmit(e) {
     const res = await fetch(SEBPAY_CONFIG.createUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ amount, currency: "XOF", payer_name }),
+      body: JSON.stringify({ amount, currency: "XOF", payer_name, email }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Erreur d'initialisation.");
@@ -6555,7 +6567,6 @@ if (urlParams.has("checkout_session_id")) {
   
   checkReturn();
 }
-
 /*──────────────────────────────────────────────────────────
 /*──────────────────────────────────────────────────────────
   37. INIT
