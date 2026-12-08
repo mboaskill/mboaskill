@@ -2069,26 +2069,53 @@ font-size:14px;
     Chaque jour choisi multiplie le tarif journalier.
   </p>
 </section>
-
 <section id="paypalWithdraw" class="tabcontent">
   <br><br/>
-  <div id="emailLoginBox">
+  
+  <div class="withdraw-container" style="max-width: 500px; margin: 0 auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; margin-bottom: 20px; color: #333;">Retirer des fonds (Mobile Money)</h2>
+    
+    <div class="form-group" style="margin-bottom: 15px;">
+      <label for="withdraw_name" style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Nom complet du bénéficiaire</label>
+      <input type="text" id="withdraw_name" placeholder="Ex: Jean Dupont" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+    </div>
 
-    <label>Montant à retirer :</label>
-    <input type="number" id="paypalAmount" placeholder="min: 5000 XAF" min="5000">
+    <div class="form-group" style="margin-bottom: 15px;">
+      <label for="withdraw_phone" style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Numéro de téléphone (sans +)</label>
+      <input type="tel" id="withdraw_phone" placeholder="Ex: 22997000000" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+    </div>
 
-    <label>Email PayPal :</label>
-    <input type="email" id="paypalEmail" placeholder="ex: exemple@gmail.com">
+    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+      <div class="form-group" style="flex: 1;">
+        <label for="withdraw_country" style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Pays</label>
+        <!-- Le select est vide, il sera rempli par JS -->
+        <select id="withdraw_country" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;" onchange="window.chargerOperateurs()">
+          <option value="">Chargement des pays...</option>
+        </select>
+      </div>
 
-    <button onclick="withdrawPayPal()" 
-      style="background:#0070ba;color:white;border:none;padding:10px;border-radius:6px;">
-      Retirer avec PayPal
+      <div class="form-group" style="flex: 1;">
+        <label for="withdraw_operator" style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Opérateur</label>
+        <!-- Le select est vide, il sera rempli selon le pays choisi -->
+        <select id="withdraw_operator" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+          <option value="">Choisir un pays d'abord</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 20px;">
+      <label for="withdraw_amount" style="display: block; margin-bottom: 5px; font-weight: bold; color: #555;">Montant (XOF)</label>
+      <input type="number" id="withdraw_amount" placeholder="Ex: 5000" min="500" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+    </div>
+
+    <button id="withdrawBtn" onclick="demanderRetraitSebpay()" style="width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
+      Demander le retrait
     </button>
-
-    <p><i class="fas fa-info-circle"></i> Paiement sécurisé via PayPal</p>
-
+    
+    <div id="withdrawMessage" style="margin-top: 15px; padding: 10px; border-radius: 4px; display: none; text-align: center;"></div>
   </div>
 </section>
+
 <section id="choises" class="tabcontent">
  <br><br/>
   <div class="priix" onclick="openTab(event,'account')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
@@ -2097,7 +2124,7 @@ font-size:14px;
 <br> <br/>
 <h3>nombre max:<p>10 Publicites</p></h3>
 <hr>
-<b> contacter nous sur WhatsApp <u>+237678599089</u> pour faire une PCP</b>
+<b> contacter nous sur WhatsApp <u>+</u> pour faire une PCP</b>
 </div>
 </section>
 <!-- ============ ACCOUNT ============ -->
@@ -6578,6 +6605,186 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.shuffleFeed = shuffleFeed;
+
+// On utilise window.supabase qui est déjà initialisé dans votre en-tête
+const supabaseClient = window.supabase;
+const SUPABASE_FUNCTIONS_URL = 'https://hlvqvtitedwcacwmalis.supabase.co/functions/v1';
+
+// --- 1. Charger les pays au démarrage ---
+window.chargerPays = async function() {
+    const selectPays = document.getElementById('withdraw_country');
+    if (!selectPays) return;
+    
+    try {
+        // Appel à votre Edge Function proxy via le client Supabase
+        const { data, error } = await supabaseClient.functions.invoke('sebpay-proxy', {
+            method: 'GET', // Ou POST selon comment vous avez écrit la fonction proxy
+            // On passe les paramètres via l'URL ou le body selon votre proxy
+            // Si votre proxy attend des query params, on peut utiliser fetch direct avec le token Supabase
+        });
+        
+        // Alternative plus simple et directe (si vous avez déployé le proxy avec CORS *)
+        const response = await fetch(`${SUPABASE_FUNCTIONS_URL}/sebpay-proxy?endpoint=countries`, {
+            headers: {
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, // Utiliser la clé anon ici
+                'apikey': SUPABASE_ANON_KEY
+            }
+        });
+        
+        const result = await response.json();
+        const pays = result.data || result;
+        
+        selectPays.innerHTML = '<option value="">Sélectionnez un pays</option>';
+        pays.forEach(p => {
+            const option = document.createElement('option');
+            option.value = p.country_code;
+            option.textContent = p.country_name;
+            option.dataset.currency = p.currency?.code || 'XOF';
+            selectPays.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Erreur chargement pays:", error);
+        selectPays.innerHTML = '<option value="">Erreur de chargement</option>';
+    }
+};
+
+// --- 2. Charger les opérateurs quand le pays change ---
+window.chargerOperateurs = async function() {
+    const selectPays = document.getElementById('withdraw_country');
+    const selectOperateurs = document.getElementById('withdraw_operator');
+    if (!selectPays || !selectOperateurs) return;
+    
+    const codePays = selectPays.value;
+    if (!codePays) {
+        selectOperateurs.innerHTML = '<option value="">Choisir un pays d\'abord</option>';
+        return;
+    }
+    
+    selectOperateurs.innerHTML = '<option value="">Chargement...</option>';
+    
+    try {
+        const response = await fetch(`${SUPABASE_FUNCTIONS_URL}/sebpay-proxy?endpoint=operators&country=${codePays}`, {
+            headers: {
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'apikey': SUPABASE_ANON_KEY
+            }
+        });
+        
+        const result = await response.json();
+        const operateurs = result.data || result;
+        
+        selectOperateurs.innerHTML = '<option value="">Sélectionnez un opérateur</option>';
+        operateurs.forEach(op => {
+            const option = document.createElement('option');
+            option.value = op.code;
+            option.textContent = op.name;
+            selectOperateurs.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Erreur chargement opérateurs:", error);
+        selectOperateurs.innerHTML = '<option value="">Erreur de chargement</option>';
+    }
+};
+
+// --- 3. La fonction de retrait ---
+window.demanderRetraitSebpay = async function() {
+    const btn = document.getElementById('withdrawBtn');
+    const msgDiv = document.getElementById('withdrawMessage');
+    if (!btn || !msgDiv) return;
+    
+    const recipientName = document.getElementById('withdraw_name').value.trim();
+    const phone = document.getElementById('withdraw_phone').value.trim();
+    const country = document.getElementById('withdraw_country').value;
+    const operator = document.getElementById('withdraw_operator').value;
+    const amount = parseInt(document.getElementById('withdraw_amount').value);
+    
+    const selectedOption = document.getElementById('withdraw_country').selectedOptions[0];
+    const currency = selectedOption ? selectedOption.dataset.currency : 'XOF';
+
+    if (!recipientName || !phone || !country || !operator || !amount) {
+        window.afficherMessageRetrait("Veuillez remplir tous les champs.", "error");
+        return;
+    }
+    
+    if (amount < 500) {
+        window.afficherMessageRetrait("Le montant minimum est de 500.", "error");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Traitement en cours...";
+    msgDiv.style.display = 'none';
+
+    const externalRef = `PAYOUT-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+    try {
+        const payoutData = {
+            recipient_name: recipientName,
+            phone: phone,
+            operator: operator,
+            country: country,
+            amount: amount,
+            currency: currency,
+            external_reference: externalRef,
+            callback_url: "https://hlvqvtitedwcacwmalis.supabase.co/functions/v1/sebpay-payout-webhook",
+            description: "Retrait utilisateur MSkill"
+        };
+
+        // Appel via votre Edge Function proxy pour le payout aussi (recommandé pour la sécurité)
+        // Ou appel direct si vous avez une IP fixe (mais risque de CORS)
+        const response = await fetch(`${SUPABASE_FUNCTIONS_URL}/sebpay-payout`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'apikey': SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify(payoutData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            window.afficherMessageRetrait(`✅ Retrait initié avec succès. ID: ${result.transaction_id}`, "success");
+            document.getElementById('withdraw_amount').value = '';
+        } else {
+            let erreurMsg = result.message || result.error || "Erreur inconnue";
+            if (result.code === "INSUFFICIENT_BALANCE") erreurMsg = "Solde SebPay insuffisant.";
+            if (result.code === "IP_NOT_ALLOWED") erreurMsg = "Adresse IP non autorisée par SebPay.";
+            if (result.code === "AMOUNT_TOO_LOW") erreurMsg = `Montant trop bas. Minimum: ${result.errors?.min_amount} ${currency}`;
+            throw new Error(erreurMsg);
+        }
+    } catch (error) {
+        console.error("Erreur retrait:", error);
+        window.afficherMessageRetrait(`❌ ${error.message}`, "error");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Demander le retrait";
+    }
+};
+
+window.afficherMessageRetrait = function(texte, type) {
+    const msgDiv = document.getElementById('withdrawMessage');
+    if (!msgDiv) return;
+    msgDiv.innerText = texte;
+    msgDiv.style.display = 'block';
+    
+    if (type === 'success') {
+        msgDiv.style.backgroundColor = '#d4edda';
+        msgDiv.style.color = '#155724';
+        msgDiv.style.border = '1px solid #c3e6cb';
+    } else {
+        msgDiv.style.backgroundColor = '#f8d7da';
+        msgDiv.style.color = '#721c24';
+        msgDiv.style.border = '1px solid #f5c6cb';
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('withdraw_country')) {
+        window.chargerPays();
+    }
+});
 </script>
 </body>
 </html> 
