@@ -327,7 +327,7 @@ section#home,#videoFeed,#userFeed,#feedme,#music {
 .fullscreen-post .post-header {
   position: absolute;
   left: 12px;
-  bottom: 105px;
+  bottom: 70px;
   z-index: 30;
 
   display: flex;
@@ -338,8 +338,8 @@ section#home,#videoFeed,#userFeed,#feedme,#music {
   color: #fff;
   border: none;
 
-  width: auto;
-  max-width: calc(100% - 90px); /* laisse la place aux actions */
+  width: calc(100% - 24px);
+  max-width: calc(100% - 24px);
   padding: 0;
   background: transparent;
 }
@@ -360,10 +360,13 @@ section#home,#videoFeed,#userFeed,#feedme,#music {
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
@@ -462,8 +465,9 @@ section#home,#videoFeed,#userFeed,#feedme,#music {
   }
 
   .fullscreen-post .post-header {
-    bottom: 95px;
-    max-width: calc(100% - 80px);
+    bottom: 70px;
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
   }
 
   .fullscreen-post .post-caption {
@@ -1568,36 +1572,31 @@ font-size:14px;
 </head>
 <body>
 
-<!-- 🌟 LOADER ANTI-CLIGNOTEMENT -->
-<div id="global-loader" style="position:fixed;inset:0;background:#333;z-index:99999999;display:flex;align-items:center;justify-content:center;color:gold;font-size:24px;font-weight:bold;">
-🌟  Chargement de Skill.... 🌟 
-</div>
-
 <header>
   <div class="logo">Skill
   <div id="priix">
-    <i class="material-icons-outlined tablinks" onclick="openTab(event,'search')">search</i>
-  <i class="material-icons-outlined tablinks" onclick="openTab(event,'vibo')">add_card</i>
+    <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'search')">search</i>
+  <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'vibo')">add_card</i>
 
-      <i class="material-icons-outlined tablinks" onclick="openTab(event,'account')">account_circle</i>
+      <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'account')">account_circle</i>
   </div></div>
   <div class="icons">
-    <i class="material-icons-outlined tablinks selected" onclick="openTab(event,'home'); window.scrollTo({ top: 0, behavior: 'smooth' });">home</i>
-     <i class="material-icons-outlined tablinks" onclick="openTab(event,'videoFeed')">image</i>
-    <i class="material-icons-outlined tablinks" onclick="openTab(event,'post')">add_circle</i>
-    <div class="notif-icon tablinks" onclick="openTab(event,'notifi')">
+    <i class="material-icons-outlined tablinks selected" onclick="window.openTab(event,'home'); window.scrollTo({ top: 0, behavior: 'smooth' });">home</i>
+     <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'videoFeed')">image</i>
+    <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'post')">add_circle</i>
+    <div class="notif-icon tablinks" onclick="window.openTab(event,'notifi')">
   <i class="material-icons-outlined">notifications</i>
   <span id="notifBadge">0</span>
     </div>
 
-      <i class="material-icons-outlined tablinks" onclick="openTab(event,'create-story')">add</i>
+      <i class="material-icons-outlined tablinks" onclick="window.openTab(event,'create-story')">add</i>
   </div>
 </header>
 <!-- ============ HOME ============ -->
 <section id="home" class="tabcontent active">
   <br><br/>
   <div class="post-header">
-    <img id="homeProfilePhoto" src="https://via.placeholder.com/40" onclick="openTab(event,'feedme')"/>
+    <img id="homeProfilePhoto" src="https://via.placeholder.com/40" onclick="window.openTab(event,'feedme')"/>
   <p id="authStatus"></p>
     <p id="accountStatus"></p>
   </div>
@@ -1610,7 +1609,7 @@ font-size:14px;
 </div>
 <hr>
   <!-- 👇 TON NOUVEAU DIV ICI 👇 -->
-<div id="monetizationBanner" class="monetization-banner" onclick="openTab(event, 'meno')">
+<div id="monetizationBanner" class="monetization-banner" onclick="window.openTab(event, 'meno')">
     
   <i class="material-icons-outlined" style="font-size: 28px; vertical-align: middle; margin-right: 8px;">monetization_on</i>
   Activer la monétisation du contenu <br>
@@ -1623,7 +1622,7 @@ font-size:14px;
 <!-- ============ MENO (explication des 200 XAF) ============ -->
 <section id="meno" class="tabcontent">
   <br><br/>
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i>
   </div>
 
@@ -1715,11 +1714,6 @@ font-size:14px;
   <!-- Zone de suggestions de mentions -->
   <div id="mentionSuggestions"></div>
 
-  <!-- Sélecteur de couleur de fond -->
-  <label>
-    <i class="fas fa-palette" style="color: orange;"></i>
-    <input type="color" id="bgColor" value="#FFA500"/>
-  </label>
       <!-- Bouton de publication -->
   <button onclick="publishPost()">Publier</button>
 
@@ -1746,7 +1740,7 @@ font-size:14px;
   <br><br/>
 
   <!-- Bouton retour -->
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
@@ -1819,7 +1813,7 @@ font-size:14px;
     </p>
 
     <button 
-      onclick="openTab(event,'paypalWithdraw')"
+      onclick="window.openTab(event,'paypalWithdraw')"
       style="
         background:linear-gradient(135deg,#ffd700,#ffb700);
         color:#000;font-weight:800;padding:12px 24px;
@@ -1912,7 +1906,7 @@ font-size:14px;
   <br><br/>
 
   <!-- Bouton retour -->
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
@@ -2118,7 +2112,7 @@ font-size:14px;
 
 <section id="choises" class="tabcontent">
  <br><br/>
-  <div class="priix" onclick="openTab(event,'account')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+  <div class="priix" onclick="window.openTab(event,'account')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 <div id="emailLoginBox">
 <h3>PCP (Profil Cover Publicite) <p>= Il s'agit des Publicite disponibles au niveau de la Photo de Couverture</h3>
 <br> <br/>
@@ -2132,7 +2126,7 @@ font-size:14px;
   <br><br/>
 
   <!-- Bouton retour -->
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
@@ -2140,7 +2134,7 @@ font-size:14px;
   <div id="emailLoginBox" style="padding:20px;text-align:center;">
     <div style="margin-top:14px;">
       <button 
-        onclick="openTab(event,'profilimg')"
+        onclick="window.openTab(event,'profilimg')"
         style="background:#fff;border:1.5px solid gold;color:#111;font-weight:600;padding:10px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;"
       >
         <i class="fas fa-flag" style="color:gold;"></i>
@@ -2156,7 +2150,7 @@ font-size:14px;
     </h4>
     <div class="boutons" style="display:flex;gap:10px;">
       <button 
-        onclick="openTab(event,'choises')"
+        onclick="window.openTab(event,'choises')"
         style="flex:1;background:#1877f2;color:#fff;font-weight:600;padding:12px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;"
       >
       <i class="fas fa-bullhorn"></i> Postuler
@@ -2170,7 +2164,7 @@ font-size:14px;
       Informations
     </h4>
     <button 
-      onclick="openTab(event,'condir')"
+      onclick="window.openTab(event,'condir')"
       style="width:100%;background:#f5f5f5;color:#111;font-weight:500;padding:12px;border-radius:10px;border:1px solid #eee;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:8px;"
     >
       <span><i class="fas fa-file-contract" style="color:#1877f2;margin-right:8px;"></i> Conditions générales d'utilisation</span>
@@ -2178,7 +2172,7 @@ font-size:14px;
     </button>
 
     <button 
-      onclick="openTab(event,'condis')"
+      onclick="window.openTab(event,'condis')"
       style="width:100%;background:#f5f5f5;color:#111;font-weight:500;padding:12px;border-radius:10px;border:1px solid #eee;display:flex;align-items:center;justify-content:space-between;cursor:pointer;"
     >
       <span><i class="fas fa-coins" style="color:gold;margin-right:8px;"></i> Critères à connaître</span>
@@ -2200,7 +2194,7 @@ font-size:14px;
 </section>
 <!-- ============ FEEDME (MY FEED) ============ -->
 <section id="feedme" class="tabcontent">
- <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+ <div class="priix" onclick="window.openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
  <h3>Mon profile</h3>
   <div class="post-header">
     <img id="feedmeProfilePhoto" src="https://via.placeholder.com/40" />
@@ -2212,7 +2206,7 @@ font-size:14px;
 </p>
     <label for="profilePhotoInput" title="Changer la photo"><i class="fas fa-camera" style="cursor:pointer;font-size:150%;color:#888"></i></label>
     <input type="file" id="profilePhotoInput" accept="image/*" style="display:none" /> <br><br/>
-    <i class="fas fa-pen" onclick="openTab(event,'modifie-pro')"></i>
+    <i class="fas fa-pen" onclick="window.openTab(event,'modifie-pro')"></i>
     <br>  
     </div>
     <div class="boutons">
@@ -2220,9 +2214,9 @@ font-size:14px;
   <button id="copy-link-btn"> <i class="fas fa-share"></i></button>
   </div>
   <div class="boutons">
-  <button onclick="openTab(event,'vibo')">Deposer<i class="fas fa-sack-dollar"></i></button>    
+  <button onclick="window.openTab(event,'vibo')">Deposer<i class="fas fa-sack-dollar"></i></button>    
   <button id="certify-btn" onclick="certifyUser()">Se certifier</button>
-  <button onclick="openTab(event,'totalViewsSection')">Retire<i class="fas fa-right-from-bracket"></i></button>
+  <button onclick="window.openTab(event,'totalViewsSection')">Retire<i class="fas fa-right-from-bracket"></i></button>
   </div>
   <div id="myFeed"></div>
 </section>
@@ -2300,11 +2294,11 @@ font-size:14px;
 <!-- ============ BOOST VIDEO LIST ============ -->
 <section id="video" class="tabcontent">
   <br><br/>
-  <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+  <div class="priix" onclick="window.openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 
   <div class="post-header">
       
-<button onclick="openTab(event,'videoFeed')">Pour toi <i class="fas fa-video tablinks"></i>
+<button onclick="window.openTab(event,'videoFeed')">Pour toi <i class="fas fa-video tablinks"></i>
  </button>     
   </div>
   <div id="videoFeedContentBoost"></div>
@@ -2313,7 +2307,7 @@ font-size:14px;
 <!-- ============ BOOST PANEL ============ -->
 <section id="vibo" class="tabcontent">
  <br><br/>
- <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+ <div class="priix" onclick="window.openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 
  <h3>Recharger mon compte</h3>
 
@@ -2323,7 +2317,7 @@ font-size:14px;
   <div id="prix">
     <b>Solde: <span id="argent">0</span> XAF</b>
   </div>
-<button onclick="openTab(event,'nova')">🌍Deposer-Mobile_Money</button>
+<button onclick="window.openTab(event,'nova')">🌍Deposer-Mobile_Money</button>
 
   </div>
  </div>
@@ -2383,7 +2377,7 @@ font-size:14px;
 <!-- ============ LOGIN FORM ============ -->
 <section id="conect" class="tabcontent">
   <br><br/>
-  <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+  <div class="priix" onclick="window.openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 
    <div id="emailLoginBox">
         <h3>Connectez-vous</h3>
@@ -2391,14 +2385,14 @@ font-size:14px;
     <input type="email"    id="loginEmail"    placeholder="Email" />
     <input type="password" id="loginPassword" placeholder="Mot de passe" />
    <p>
-  <a href="#" onclick="openTab(event,'oublie')">Mot de passe oublié ?</a>
+  <a href="#" onclick="window.openTab(event,'oublie')">Mot de passe oublié ?</a>
 </p> 
     <button onclick="loginWithEmail()">Se connecter</button>
     <hr>
      
   <div id="emailLoginBox">
       <p>OÙ REJOIGNER NOUS ?</p> 
-    <button onclick="openTab(event,'inscrip')">Inscription</button>
+    <button onclick="window.openTab(event,'inscrip')">Inscription</button>
   </div>
 
   </div>
@@ -2428,7 +2422,7 @@ font-size:14px;
 <!-- ============ SIGNUP FORM ============ -->
 <section id="inscrip" class="tabcontent">
   <br><br/>
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i>
   </div>
 
@@ -2520,7 +2514,7 @@ font-size:14px;
       <input type="checkbox"  checked style="margin-top:4px;width:20px;height:20px;accent-color:gold;flex-shrink:0;">
       <span style="font-size:14px;color:#333;line-height:1.5;">
         <button style="background-color:transparent;margin-top:10px">
-      <u onclick="openTab(event,'condir')" style="color:blue">
+      <u onclick="window.openTab(event,'condir')" style="color:blue">
         J'ai accepté les conditions générales d'utilisation
       </u>
     </button>
@@ -2538,13 +2532,13 @@ font-size:14px;
 <!-- ============ OTHER USER FEED ============ -->
 <section id="userFeed" class="tabcontent">
   <br><br/>
-   <div class="priix" onclick="openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
+   <div class="priix" onclick="window.openTab(event,'home')"><i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i></div> 
 
   <h3 id="userFeedTitle">Publications de …</h3>
   <div id="userFeedContent"></div>
 </section>
 <section id="amis" class="tabcontent">
- <i class="fas fa-arrow-left" onclick="openTab(event,'home')"></i>
+ <i class="fas fa-arrow-left" onclick="window.openTab(event,'home')"></i>
    <div class="post-header">
     promotion social ➡️ <img class="circle"  src="https://ucarecdn.com/04a9cc78-e2a1-4e71-baa0-b83b5de179ed/-/preview/417x417/" onclick="window.open('https://followersmanager.netlify.app')"/>
     
@@ -2600,7 +2594,7 @@ font-size:14px;
 <!-- ⚠️ FIN DE LA VISIONNEUSE -->
 <section id="create-story" class="tabcontent">
   <br><br/>
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
@@ -2648,7 +2642,7 @@ font-size:14px;
 </section>
 
 <section id="condis" class="tabcontent">
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size: 40px;"></i>
   </div>
 
@@ -2686,7 +2680,7 @@ font-size:14px;
   <br><br/>
 
   <!-- Bouton retour -->
-  <div class="priix" onclick="openTab(event,'home')">
+  <div class="priix" onclick="window.openTab(event,'home')">
     <i class="fa-solid fa-arrow-left" style="font-size:40px;"></i>
   </div>
 
@@ -3150,7 +3144,7 @@ window.addEventListener('load', () => {
         window.history.replaceState({}, document.title, window.location.pathname);
       } else {
         alert("Connectez-vous pour voir ce profil.");
-        openTab({ currentTarget: document.querySelector('.tablinks[onclick*="account"]') }, 'account');
+        window.openTab({ currentTarget: document.querySelector('.tablinks[onclick*="account"]') }, 'account');
       }
     }, 1200);
   }
@@ -3240,7 +3234,7 @@ window.signupWithEmail = async () => {
   qs('signupAge').value = '';
   qs('signupCountry').value = '1';
 
-  openTab({ currentTarget: null }, 'conect');
+  window.openTab({ currentTarget: null }, 'conect');
 };
 
 window.sendResetLink = async () => {
@@ -3280,10 +3274,7 @@ async function loadProfile(userId) {
   7. SESSION
 ──────────────────────────────────────────────────────────*/
 supabase.auth.onAuthStateChange(async (event, session) => {
-  const loader = document.getElementById('global-loader');
-  if (loader) loader.style.display = 'none';
-
-  const user = session?.user || null;
+const user = session?.user || null;
   currentUser = user;
 
   if (event === 'PASSWORD_RECOVERY') {
@@ -3303,7 +3294,7 @@ supabase.auth.onAuthStateChange(async (event, session) => {
     currentProfile = null;
     followingIds.clear();
     likedPosts.clear();
-    ['feed', 'myFeed', 'videoFeedContent', 'videoFeedContentBoost', 'userFeedContent']
+    ['myFeed', 'videoFeedContentBoost', 'userFeedContent']
       .forEach(id => { const el = qs(id); if (el) el.innerHTML = ''; });
     qs('authStatus') && (qs('authStatus').textContent = '');
     qs('accountStatus') && (qs('accountStatus').textContent = '');
@@ -3321,6 +3312,8 @@ supabase.auth.onAuthStateChange(async (event, session) => {
     if (bar) bar.innerHTML = '';
     allStoriesGrouped = [];
 
+    renderFeed();
+    renderVideoFeed();
     return;
   }
 
@@ -3484,13 +3477,12 @@ window.publishPost = async () => {
   const textInput = qs('postText');
   const fileInput = qs('imageFile');
   const titleInput = qs('imageTitle');
-  const bgColorInput = qs('bgColor');
   const statusEl = qs('status');
 
   const text = textInput?.value.trim() || '';
   const file = fileInput?.files[0] || null;
   const title = titleInput?.value.trim() || '';
-  const bgColor = bgColorInput?.value || '#FFA500';
+  const bgColor = '#FFFFFF'; // Fond fixe : blanc, non modifiable par l'utilisateur.
 
   if (!text && !file) return alert("Ajoutez un texte ou une image");
 
@@ -3522,7 +3514,7 @@ window.publishPost = async () => {
     image_url: imageUrl,
     image_title: title || null,
     bg_color: bgColor,
-    text_color: text ? '#fff' : '#000'
+    text_color: '#000'
   };
 
   const { data: post, error: insertErr } = await supabase
@@ -3573,7 +3565,6 @@ window.publishPost = async () => {
   if (textInput) textInput.value = '';
   if (fileInput) fileInput.value = '';
   if (titleInput) titleInput.value = '';
-  if (bgColorInput) bgColorInput.value = '#FFA500';
 
   statusEl.textContent = "✅ Publié !";
   setTimeout(() => { statusEl.textContent = ''; }, 2000);
@@ -3617,9 +3608,82 @@ profileInput?.addEventListener('change', async (e) => {
   12. FEED PRINCIPAL — CORRIGÉ (boost_countries array + durée dynamique)
 ──────────────────────────────────────────────────────────*/
 
+// Publicités dans les fils : renseigner les identifiants AdSense avant activation.
+const SKILL_ADSENSE_CLIENT = ""; // Exemple : ca-pub-XXXXXXXXXXXXXXXX
+const SKILL_ADSENSE_SLOT = "";   // Identifiant de l'unité publicitaire
+let skillAdsenseScriptRequested = false;
+
+function appendFeedAd(container) {
+  if (!container || !SKILL_ADSENSE_CLIENT || !SKILL_ADSENSE_SLOT) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'skill-feed-ad';
+  wrap.style.cssText = 'display:block;width:100%;margin:16px auto;text-align:center;overflow:hidden;';
+
+  const ad = document.createElement('ins');
+  ad.className = 'adsbygoogle';
+  ad.style.cssText = 'display:block;';
+  ad.setAttribute('data-ad-client', SKILL_ADSENSE_CLIENT);
+  ad.setAttribute('data-ad-slot', SKILL_ADSENSE_SLOT);
+  ad.setAttribute('data-ad-format', 'auto');
+  ad.setAttribute('data-full-width-responsive', 'true');
+  wrap.appendChild(ad);
+  container.appendChild(wrap);
+
+  if (!skillAdsenseScriptRequested) {
+    skillAdsenseScriptRequested = true;
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.skillAdsense = 'true';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(SKILL_ADSENSE_CLIENT);
+    document.head.appendChild(script);
+  }
+
+  try {
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  } catch (err) {
+    console.warn('[Skill AdSense] Insertion publicitaire impossible :', err);
+  }
+}
+
 async function renderFeed() {
   const c = qs('feed');
-  if (!c || !currentUser) return;
+  if (!c) return;
+
+  if (!currentUser) {
+    c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Chargement du fil...</p>';
+    const { data: publicPosts, error: publicPostsError } = await supabase
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(60);
+
+    if (publicPostsError) {
+      console.error('[renderFeed] publications publiques :', publicPostsError);
+      c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Impossible de charger les publications.</p>';
+      return;
+    }
+
+    const publicFragment = document.createDocumentFragment();
+    (publicPosts || []).forEach((post, index) => {
+      const el = card(post.id, post, false);
+      publicFragment.appendChild(el);
+      observePost(el);
+      if ((index + 1) % 2 === 0) appendFeedAd(publicFragment);
+    });
+
+    if (!publicPosts?.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'text-align:center;color:#888;padding:20px;';
+      empty.textContent = 'Aucune publication pour le moment.';
+      publicFragment.appendChild(empty);
+    }
+
+    c.replaceChildren(publicFragment);
+    return;
+  }
+
   c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Chargement du fil...</p>';
 
   // ─── CONSTANTES ───────────────────────────────────────────
@@ -3770,6 +3834,7 @@ async function renderFeed() {
     const el = card(finalPosts[i].id, finalPosts[i], false);
     fragment.appendChild(el);
     observePost(el);
+    if ((i + 1) % 2 === 0) appendFeedAd(fragment);
   }
 
   // 🟢 Sécurité : box en fin de feed si insertIndex === finalPosts.length
@@ -3912,7 +3977,41 @@ async function renderMyFeed() {
 ──────────────────────────────────────────────────────────*/
 async function renderVideoFeed() {
   const c = qs('videoFeedContent');
-  if (!c || !currentUser) return;
+  if (!c) return;
+
+  if (!currentUser) {
+    c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Chargement...</p>';
+    const { data: publicVideos, error: publicVideosError } = await supabase.from('posts')
+      .select('*')
+      .not('image_url', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(60);
+
+    if (publicVideosError) {
+      console.error('[renderVideoFeed] publications publiques :', publicVideosError);
+      c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Impossible de charger les publications.</p>';
+      return;
+    }
+
+    const publicFragment = document.createDocumentFragment();
+    (publicVideos || []).forEach((post, index) => {
+      const el = card(post.id, post, false);
+      publicFragment.appendChild(el);
+      observePost(el);
+      if ((index + 1) % 2 === 0) appendFeedAd(publicFragment);
+    });
+
+    if (!publicVideos?.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'text-align:center;color:#888;padding:20px;';
+      empty.textContent = 'Aucune publication vidéo pour le moment.';
+      publicFragment.appendChild(empty);
+    }
+
+    c.replaceChildren(publicFragment);
+    return;
+  }
+
   c.innerHTML = '<p style="text-align:center;color:#888;padding:20px;">Chargement...</p>';
 
   const { data: myData } = await supabase.from('users').select('country_index').eq('id', currentUser.id).single();
@@ -3935,10 +4034,11 @@ async function renderVideoFeed() {
   }
 
   const fragment = document.createDocumentFragment();
-  arr.forEach(p => {
+  arr.forEach((p, index) => {
     const el = card(p.id, p, false);
     fragment.appendChild(el);
     observePost(el);
+    if ((index + 1) % 2 === 0) appendFeedAd(fragment);
   });
 
   c.innerHTML = '';
@@ -4051,7 +4151,7 @@ function card(id, d, isMine) {
     cont.appendChild(imgEl);
 
     if (isFullscreen) {
-      head.style.cssText = 'position:absolute;left:12px;bottom:105px;z-index:30;display:flex;align-items:center;gap:8px;';
+      head.style.cssText = 'position:absolute;left:12px;bottom:70px;z-index:30;display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:calc(100% - 24px);';
       cont.appendChild(head);
     }
   } else if (d.text) {
@@ -4059,8 +4159,8 @@ function card(id, d, isMine) {
     tw.style.cssText = `
       padding:8px;
       border-radius:6px;
-      background:${d.bg_color || '#fff'};
-      color:${d.text_color || '#000'};
+      background:#fff;
+      color:#000;
       white-space:pre-wrap;
       word-break:break-word;
       position:relative;
@@ -4077,6 +4177,7 @@ function card(id, d, isMine) {
 
   const like = document.createElement('i');
   like.className = 'fa-regular fa-heart like';
+  if (!currentUser) like.style.display = 'none';
 
   const lCnt = document.createElement('span');
   lCnt.textContent = fmt(d.likes || 0);
@@ -4110,6 +4211,7 @@ function card(id, d, isMine) {
   right.className = 'right';
   const comI = document.createElement('i');
   comI.className = 'fa-regular fa-comment';
+  if (!currentUser) comI.style.display = 'none';
   const comCnt = document.createElement('span');
   comCnt.textContent = '0';
   right.append(comI, comCnt);
@@ -4720,7 +4822,7 @@ window.selectBoostPost = function(pid, title) {
 
   prepareBoostPanel();
 
-  openTab(
+  window.openTab(
     { currentTarget: document.querySelector('.tablinks[onclick*="BOOST"]') },
     'BOOST'
   );
@@ -4736,7 +4838,7 @@ window.selectBoostStory = function(sid, preview) {
 
   prepareBoostPanel();
 
-  openTab(
+  window.openTab(
     { currentTarget: document.querySelector('.tablinks[onclick*="BOOST"]') },
     'BOOST'
   );
@@ -4855,7 +4957,7 @@ document.addEventListener('DOMContentLoaded', () => {
 ──────────────────────────────────────────────────────────*/
 window.openUserFeed = async (uid) => {
   if (!uid) return;
-  openTab({ currentTarget: document.querySelector('.tablinks[onclick*="home"]') }, 'userFeed');
+  window.openTab({ currentTarget: document.querySelector('.tablinks[onclick*="home"]') }, 'userFeed');
 
   const cont = qs('userFeedContent');
   const title = qs('userFeedTitle');
@@ -4922,7 +5024,7 @@ window.openUserFeed = async (uid) => {
     b.innerHTML = 'Modifier ma bio <i class="fas fa-pen"></i>';
     b.style.cssText = 'margin-top:6px;background:#1877f2;color:#fff;padding:4px 8px;border:none;border-radius:4px;cursor:pointer;';
     b.onclick = () => {
-      openTab({ currentTarget: b }, 'mabio');
+      window.openTab({ currentTarget: b }, 'mabio');
       loadMyBio();
     };
     info.appendChild(b);
@@ -5743,7 +5845,7 @@ window.publishStory = async function() {
     // Redirection vers l'accueil après 1.2s
     setTimeout(() => {
       setStatus('', 'green');
-      openTab({ currentTarget: null }, 'home');
+      window.openTab({ currentTarget: null }, 'home');
     }, 1200);
 
   } catch (err) {
@@ -5824,7 +5926,7 @@ async function loadStories() {
         <div class="plus">+</div>
         <div class="story-name">Créer</div>
       `;
-      create.onclick = () => openTab({ currentTarget: null }, 'create-story');
+      create.onclick = () => window.openTab({ currentTarget: null }, 'create-story');
       barElement.appendChild(create);
     }
 
@@ -6393,7 +6495,7 @@ window.boostStory = function (storyId, storyCaption) {
 
   if (typeof prepareBoostPanel === 'function') prepareBoostPanel();
 
-  openTab(
+  window.openTab(
     { currentTarget: document.querySelector('.tablinks[onclick*="BOOST"]') },
     'BOOST'
   );
@@ -6491,7 +6593,7 @@ window.procederDepot = (evt) => {
     tablink.style.display = 'none';
     document.body.appendChild(tablink);
   }
-  openTab({ currentTarget: tablink }, 'vibo');
+  window.openTab({ currentTarget: tablink }, 'vibo');
 };
 
 const SEBPAY_CONFIG = {
